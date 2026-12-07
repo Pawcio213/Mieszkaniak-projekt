@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Projekt_grupowy.ViewModels"
+             x:Class="Projekt_grupowy.ResultsPage"
+             x:DataType="vm:ResultsViewModel"
+             Title="Результаты поиска">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+
+        <Border Grid.Row="0"
+                StrokeShape="RoundRectangle 12"
+                Stroke="LightGray"
+                Padding="12">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Ваш запрос:" FontSize="12" TextColor="Gray" />
+                <Label Text="{Binding Query}" FontSize="14" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="3" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding ResultsCountText}" VerticalOptions="Center" TextColor="Gray" FontSize="13" />
+                    <Button Grid.Column="1"
+                            Text="Изменить запрос"
+                            Command="{Binding GoBackCommand}"
+                            Padding="12,6"
+                            FontSize="13" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="1"
+                             IsVisible="{Binding IsEmpty}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="12">
+            <Label Text="По вашему запросу ничего не найдено."
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+            <Button Text="Изменить запрос"
+                    Command="{Binding GoBackCommand}"
+                    HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        IsVisible="{Binding HasResults}"
+                        ItemsSource="{Binding Cards}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ApartmentOfferCard">
+                    <Border Margin="0,0,0,14"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="LightGray"
+                            Padding="12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ResultsViewModel}}, Path=OpenListingCommand}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <Grid HeightRequest="180">
+                                <Image Source="{Binding MainPhotoUrl}"
+                                       Aspect="AspectFill" />
+
+                                <Border BackgroundColor="#CC000000"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="8,4"
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Start"
+                                        Margin="8">
+                                    <Label Text="{Binding RankText}"
+                                           TextColor="White"
+                                           FontAttributes="Bold" />
+                                </Border>
+
+                                <Border IsVisible="{Binding HasMultiplePhotos}"
+                                        BackgroundColor="#CC000000"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="8,4"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="End"
+                                        Margin="8">
+                                    <Label Text="{Binding PhotoCounterText}"
+                                           TextColor="White"
+                                           FontSize="12" />
+                                </Border>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <Image Source="{Binding SourceLogo}" HeightRequest="20" WidthRequest="20" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding SourceName}" VerticalOptions="Center" TextColor="Gray" FontSize="13" />
+                                <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                    <Label Text="{Binding RelevanceText}" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                    <Label Text="Соответствие запросу" FontSize="10" TextColor="Gray" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
+                            <Label Text="{Binding AreaText, StringFormat='Площадь: {0}'}" FontSize="14" />
+
+                            <Label Text="{Binding RentText, StringFormat='Аренда: {0}'}" FontSize="14" />
+                            <Label Text="{Binding CzynszText, StringFormat='Czynsz: {0}'}" FontSize="14" />
+
+                            <Border BackgroundColor="#F3F4F6"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8">
+                                <Label Text="{Binding TotalPriceText}"
+                                       FontAttributes="Bold"
+                                       FontSize="14" />
+                            </Border>
+
+                            <Label IsVisible="{Binding HasPriceNote}"
+                                   Text="{Binding PriceNote}"
+                                   FontSize="12"
+                                   TextColor="Gray" />
+
+                            <Button Text="Открыть объявление"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ResultsViewModel}}, Path=OpenListingCommand}"
+                                    CommandParameter="{Binding .}"
+                                    CornerRadius="10" />
+
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
