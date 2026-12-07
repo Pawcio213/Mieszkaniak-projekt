@@ -18,4 +18,6 @@ public class ApartmentOffer
 
     public int RelevanceScore { get; set; }       // 0–100
     public string? PriceNote { get; set; }        // np. "media wg liczników"
+    public string? PriceThresholdInfo { get; set; } // porównanie ceny z progiem rynkowym
+    public string? TenantAdvice { get; set; }       // krótka rada dla mieszkańca
 }

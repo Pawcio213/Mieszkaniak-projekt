@@ -15,6 +15,8 @@ Kwoty w PLN jako `decimal?`. `null` = wartość nieznana (nie 0).
 `Czynsz = 0` = potwierdzony brak czynszu administracyjnego.
 `RentPlusCzynsz` oblicza serwis, model niczego nie liczy.
 Dodatkowe informacje o opłatach trafiają do `PriceNote`.
+`PriceThresholdInfo` – porównanie ceny z progiem rynkowym (element „co to znaczy”). Wypełnia serwis (GPT), `null` = brak analizy.
+`TenantAdvice` – krótka rada dla mieszkańca (element „co to znaczy”). Wypełnia serwis (GPT), `null` = brak.
 `PhotoUrls` – pierwsze zdjęcie jest głównym.
 
 ## Źródła i logotypy
