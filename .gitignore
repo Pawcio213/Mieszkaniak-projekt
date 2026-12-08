@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local credentials and .NET CLI cache
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.local.json
+.dotnet-home/

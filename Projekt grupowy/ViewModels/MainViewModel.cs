@@ -6,73 +6,71 @@ namespace Projekt_grupowy.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
-    private readonly IApartmentSearchService _searchService;
+    private readonly IApartmentSearchService _search;
+    private readonly SessionOpenAiKeyProvider _keys;
+    private readonly IAppNavigation _navigation;
 
-    public MainViewModel(IApartmentSearchService searchService)
+    public MainViewModel(IApartmentSearchService search, SessionOpenAiKeyProvider keys, IAppNavigation navigation)
+        => (_search, _keys, _navigation) = (search, keys, navigation);
+
+    private string _queryText = string.Empty;
+    private string _apiKey = string.Empty;
+    private bool _isBusy;
+    private string _errorMessage = string.Empty;
+    private string _statusMessage = string.Empty;
+
+    public string QueryText
     {
-        _searchService = searchService;
+        get => _queryText;
+        set { if (SetProperty(ref _queryText, value)) SearchCommand.NotifyCanExecuteChanged(); }
+    }
+    public string ApiKey { get => _apiKey; set => SetProperty(ref _apiKey, value); }
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set
+        {
+            if (!SetProperty(ref _isBusy, value)) return;
+            OnPropertyChanged(nameof(IsNotBusy));
+            SearchCommand.NotifyCanExecuteChanged();
+        }
+    }
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        private set { if (SetProperty(ref _errorMessage, value)) OnPropertyChanged(nameof(HasError)); }
+    }
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set { if (SetProperty(ref _statusMessage, value)) OnPropertyChanged(nameof(HasStatus)); }
     }
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SearchCommand))]
-    private string _queryText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SearchCommand))]
-    private bool _isBusy;
-
-    [ObservableProperty]
-    private string _errorMessage = string.Empty;
-
+    public bool IsNotBusy => !IsBusy;
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
-
-    partial void OnErrorMessageChanged(string value) => OnPropertyChanged(nameof(HasError));
-
+    public bool HasStatus => !string.IsNullOrWhiteSpace(StatusMessage);
     private bool CanSearch() => !IsBusy && !string.IsNullOrWhiteSpace(QueryText);
 
-    [RelayCommand(CanExecute = nameof(CanSearch))]
-    private async Task SearchAsync()
+    [RelayCommand(CanExecute = nameof(CanSearch), IncludeCancelCommand = true)]
+    private async Task SearchAsync(CancellationToken cancellationToken)
     {
         ErrorMessage = string.Empty;
-
-        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
-        {
-            ErrorMessage = "Нет подключения к интернету. Проверьте сеть и попробуйте снова.";
-            return;
-        }
-
+        StatusMessage = string.Empty;
         IsBusy = true;
         try
         {
-            var trimmedQuery = QueryText.Trim();
-            var offers = await _searchService.SearchAsync(trimmedQuery);
-
-            var topOffers = offers
-                .OrderBy(o => o.Rank == 0 ? int.MaxValue : o.Rank)
-                .Take(5)
-                .ToList();
-
-            await Shell.Current.GoToAsync(nameof(ResultsPage), new Dictionary<string, object>
-            {
-                ["Query"] = trimmedQuery,
-                ["Offers"] = topOffers
-            });
+            _keys.SetApiKey(ApiKey);
+            var result = await _search.SearchAsync(QueryText.Trim(), cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            await _navigation.ShowResultsAsync(result);
         }
-        catch (HttpRequestException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            ErrorMessage = "Не удалось получить объявления от сервиса. Попробуйте повторить запрос.";
+            StatusMessage = "Wyszukiwanie anulowane. Możesz zmienić wymagania i spróbować ponownie.";
         }
-        catch (TaskCanceledException)
-        {
-            ErrorMessage = "Превышено время ожидания ответа. Попробуйте ещё раз.";
-        }
-        catch (Exception)
-        {
-            ErrorMessage = "Произошла ошибка при поиске квартир. Попробуйте снова.";
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        catch (ApartmentSearchException error) { ErrorMessage = error.Message; }
+        catch (ArgumentException) { ErrorMessage = "Opisz wymagania dotyczące mieszkania: od 1 do 6000 znaków."; }
+        catch (Exception) { ErrorMessage = "Nie udało się zakończyć wyszukiwania. Spróbuj ponownie."; }
+        finally { IsBusy = false; }
     }
 }

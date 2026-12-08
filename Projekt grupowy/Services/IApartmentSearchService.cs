@@ -4,5 +4,5 @@ namespace Projekt_grupowy.Services;
 
 public interface IApartmentSearchService
 {
-    Task<List<ApartmentOffer>> SearchAsync(string query, CancellationToken cancellationToken = default);
+    Task<ApartmentSearchResult> SearchAsync(string query, CancellationToken cancellationToken = default);
 }

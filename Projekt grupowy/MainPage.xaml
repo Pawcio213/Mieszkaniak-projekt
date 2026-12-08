@@ -2,56 +2,57 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Projekt_grupowy.ViewModels"
-             x:Class="Projekt_grupowy.MainPage"
-             x:DataType="vm:MainViewModel"
-             Title="Mieszkaniak">
-
+             x:Class="Projekt_grupowy.MainPage" x:DataType="vm:MainViewModel"
+             Title="Szukaj mieszkania" BackgroundColor="#F4F6F8">
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="16" VerticalOptions="Center">
-
-            <Label Text="Поиск квартиры в аренду"
-                   FontSize="24"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center" />
-
-            <Label Text="Опишите район, бюджет, количество комнат и важные требования."
-                   FontSize="14"
-                   TextColor="Gray"
-                   HorizontalTextAlignment="Center" />
-
-            <Border StrokeShape="RoundRectangle 12"
-                    Stroke="LightGray"
-                    Padding="10">
-                <Editor Placeholder="Опишите, какую квартиру вы ищете..."
-                        Text="{Binding QueryText}"
-                        AutoSize="TextChanges"
-                        MinimumHeightRequest="130" />
-            </Border>
-
-            <Button Text="Найти квартиры"
-                    Command="{Binding SearchCommand}"
-                    HeightRequest="48"
-                    CornerRadius="12"
-                    FontAttributes="Bold" />
-
-            <HorizontalStackLayout IsVisible="{Binding IsBusy}"
-                                   Spacing="10"
-                                   HorizontalOptions="Center">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" />
-                <Label Text="Ищем подходящие объявления..."
-                       VerticalOptions="Center" />
+        <VerticalStackLayout Padding="28,32" Spacing="24" MaximumWidthRequest="780" HorizontalOptions="Fill">
+            <HorizontalStackLayout Spacing="10">
+                <Border BackgroundColor="#176B50" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="12,8">
+                    <Label Text="M" TextColor="White" FontSize="20" FontAttributes="Bold" />
+                </Border>
+                <Label Text="Mieszkaniak" FontAttributes="Bold" FontSize="20" VerticalOptions="Center" TextColor="#172B24" />
             </HorizontalStackLayout>
-
-            <Border IsVisible="{Binding HasError}"
-                    BackgroundColor="#FEE2E2"
-                    Stroke="#EF4444"
-                    StrokeShape="RoundRectangle 10"
-                    Padding="12">
-                <Label Text="{Binding ErrorMessage}"
-                       TextColor="#B91C1C"
-                       FontSize="14" />
+            <VerticalStackLayout Spacing="10" Margin="0,14,0,0">
+                <Label Text="Twoje nowe miejsce.&#10;Zacznij od kilku słów." FontSize="36" FontAttributes="Bold" TextColor="#172B24" />
+                <Label Text="Opisz mieszkanie, którego szukasz. Porównamy ogłoszenia z Otodom i OLX i wybierzemy do 5 propozycji pasujących do Ciebie."
+                       FontSize="16" TextColor="#63736D" LineHeight="1.25" />
+            </VerticalStackLayout>
+            <Border Stroke="#DFE6E2" BackgroundColor="White" StrokeShape="RoundRectangle 20" Padding="24">
+                <VerticalStackLayout Spacing="18">
+                    <Label Text="Jakiego mieszkania szukasz?" FontSize="18" FontAttributes="Bold" TextColor="#172B24" />
+                    <Border Stroke="#D9E2DD" StrokeShape="RoundRectangle 12" BackgroundColor="#FAFCFB" Padding="12">
+                        <Editor AutomationId="QueryInput" Text="{Binding QueryText}" IsEnabled="{Binding IsNotBusy}"
+                                Placeholder="Np. Kraków, 2 pokoje, osobna kuchnia, do 4000 zł z czynszem. Mam kota."
+                                PlaceholderColor="#7E8C85" TextColor="#172B24" FontSize="16" MaxLength="6000"
+                                AutoSize="TextChanges" MinimumHeightRequest="140" />
+                    </Border>
+                    <Label Text="Podaj miasto, budżet i najważniejsze wymagania." FontSize="12" TextColor="#63736D" />
+                    <BoxView HeightRequest="1" Color="#EDF0EE" />
+                    <Label Text="Twój klucz OpenAI API" FontSize="14" FontAttributes="Bold" TextColor="#172B24" />
+                    <Border Stroke="#D9E2DD" StrokeShape="RoundRectangle 10" Padding="10,4">
+                        <Entry AutomationId="ApiKeyInput" Placeholder="Wklej klucz API" Text="{Binding ApiKey}" IsPassword="True"
+                               IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" IsEnabled="{Binding IsNotBusy}"
+                               PlaceholderColor="#7E8C85" TextColor="#172B24" />
+                    </Border>
+                    <Label Text="Klucz pozostaje tylko w pamięci do zamknięcia aplikacji. Wyszukiwanie korzysta z płatnego API OpenAI."
+                           TextColor="#63736D" FontSize="12" />
+                    <Button Text="Znajdź mieszkanie  →" AutomationId="SearchButton" Command="{Binding SearchCommand}"
+                            BackgroundColor="#176B50" CornerRadius="12" HeightRequest="52" FontSize="16" FontAttributes="Bold" />
+                    <VerticalStackLayout IsVisible="{Binding IsBusy}" Spacing="8">
+                        <HorizontalStackLayout Spacing="12">
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" Color="#176B50" />
+                            <Label Text="Szukamy i porównujemy oferty…" VerticalOptions="Center" TextColor="#172B24" />
+                        </HorizontalStackLayout>
+                        <Label Text="To może potrwać kilka minut." TextColor="#63736D" FontSize="12" />
+                        <Button Text="Anuluj wyszukiwanie" Command="{Binding SearchCancelCommand}" BackgroundColor="#E8F3ED" TextColor="#176B50" />
+                    </VerticalStackLayout>
+                    <Border IsVisible="{Binding HasError}" Stroke="#F0D0CC" BackgroundColor="#FFF2EF" StrokeShape="RoundRectangle 10" Padding="12">
+                        <Label AutomationId="SearchError" Text="{Binding ErrorMessage}" TextColor="#9C382C" />
+                    </Border>
+                    <Label Text="{Binding StatusMessage}" IsVisible="{Binding HasStatus}" TextColor="#63736D" />
+                </VerticalStackLayout>
             </Border>
-
+            <Label Text="Aktualne źródła · koszty bez zgadywania · zdjęcia z ogłoszeń" HorizontalTextAlignment="Center" FontSize="12" TextColor="#63736D" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
